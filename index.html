@@ -633,6 +633,11 @@
       };
 
       const currencySymbols = { USD: "$", EUR: "€", BGN: "лв", GBP: "£" };
+      const currencyLabels = {
+        en: { USD: "$ US Dollar", EUR: "€ Euro", BGN: "лв Bulgarian Lev", GBP: "£ British Pound" },
+        bg: { USD: "$ Американски долар", EUR: "€ Евро", BGN: "лв Български лев", GBP: "£ Британска лира" }
+      };
+      const languageCurrencies = { en: "USD", bg: "BGN" };
       const form = document.getElementById("settings-form");
       const languageInput = document.getElementById("language");
       const currencyInput = document.getElementById("currency");
@@ -653,6 +658,9 @@
         document.querySelectorAll("[data-copy]").forEach((element) => {
           element.textContent = strings[element.dataset.copy];
         });
+        Array.from(currencyInput.options).forEach((option) => {
+          option.textContent = currencyLabels[language][option.value];
+        });
         document.getElementById("chart-title").textContent = strings.chartTitle;
         document.getElementById("chart-description").textContent = strings.chartDescription;
         document.querySelector('[data-metric="prospects"] .progress-track').setAttribute("aria-label", strings.prospectsShare);
@@ -665,6 +673,14 @@
         document.getElementById(`${name}-percent`).textContent = `${percent}%`;
         document.getElementById(`${name}-progress`).style.width = `${percent}%`;
         document.querySelector(`[data-metric="${name}"] .progress-track`).setAttribute("aria-valuenow", String(percent));
+      }
+
+      function updateCurrencySymbol() {
+        const symbol = currencySymbols[currencyInput.value];
+        document.getElementById("currency-symbol").textContent = symbol;
+        document.querySelectorAll(".currency-symbol").forEach((element) => {
+          element.textContent = symbol;
+        });
       }
 
       function appendSvg(tag, attributes, parent = chart) {
@@ -835,16 +851,12 @@
       form.addEventListener("input", updateForecast);
       form.addEventListener("change", updateForecast);
       languageInput.addEventListener("change", () => {
+        currencyInput.value = languageCurrencies[languageInput.value];
+        updateCurrencySymbol();
         setCopy(languageInput.value);
         updateForecast();
       });
-      currencyInput.addEventListener("change", () => {
-        const symbol = currencySymbols[currencyInput.value];
-        document.getElementById("currency-symbol").textContent = symbol;
-        document.querySelectorAll(".currency-symbol").forEach((element) => {
-          element.textContent = symbol;
-        });
-      });
+      currencyInput.addEventListener("change", updateCurrencySymbol);
       leadResponseInput.addEventListener("input", () => {
         document.getElementById("lead-response-value").textContent = `${Number(leadResponseInput.value).toFixed(2)}%`;
         updateForecast();
@@ -854,6 +866,8 @@
         updateForecast();
       });
 
+      currencyInput.value = languageCurrencies[languageInput.value];
+      updateCurrencySymbol();
       setCopy(languageInput.value);
       updateForecast();
     </script>
