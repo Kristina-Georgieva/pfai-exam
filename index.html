@@ -148,6 +148,34 @@
         cursor: pointer;
       }
 
+      .language-control {
+        position: relative;
+      }
+
+      .language-control .control {
+        padding-left: 31px;
+      }
+
+      .language-flag {
+        position: absolute;
+        top: 50%;
+        left: 9px;
+        z-index: 1;
+        width: 16px;
+        height: 11px;
+        overflow: hidden;
+        border-radius: 1px;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+        pointer-events: none;
+        transform: translateY(-50%);
+      }
+
+      .language-flag svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
       input[type="date"].control {
         color-scheme: dark;
       }
@@ -483,10 +511,43 @@
         <form class="settings" id="settings-form">
           <div class="field">
             <label for="language" data-copy="language">Language</label>
-            <select class="control" id="language">
-              <option value="en">🇺🇸 English</option>
-              <option value="bg">🇧🇬 Български</option>
-            </select>
+            <div class="language-control">
+              <span class="language-flag" id="flag-en" aria-hidden="true">
+                <svg viewBox="0 0 20 14" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="20" height="14" fill="#fff"/>
+                  <path fill="#b22234" d="M0 0h20v1.08H0zm0 2.15h20v1.08H0zm0 2.16h20v1.08H0zm0 2.15h20v1.08H0zm0 2.15h20v1.08H0zm0 2.16h20v1.08H0zm0 2.15h20V14H0z"/>
+                  <rect width="8.5" height="7.55" fill="#3c3b6e"/>
+                  <path fill="#fff" d="M1 1h.7v.7H1zm2 0h.7v.7H3zm2 0h.7v.7H5zm2 0h.7v.7H7zM2 2.4h.7v.7H2zm2 0h.7v.7H4zm2 0h.7v.7H6zm-3 1.4h.7v.7H3zm2 0h.7v.7H5zm2 0h.7v.7H7zM1 5.2h.7v.7H1zm2 0h.7v.7H3zm2 0h.7v.7H5zm2 0h.7v.7H7z"/>
+                </svg>
+              </span>
+              <span class="language-flag" id="flag-bg" aria-hidden="true" hidden>
+                <svg viewBox="0 0 20 14" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="20" height="14" fill="#fff"/>
+                  <rect y="4.67" width="20" height="4.66" fill="#00966e"/>
+                  <rect y="9.33" width="20" height="4.67" fill="#d62612"/>
+                </svg>
+              </span>
+              <span class="language-flag" id="flag-de" aria-hidden="true" hidden>
+                <svg viewBox="0 0 20 14" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="20" height="14" fill="#ffce00"/>
+                  <rect width="20" height="4.67" fill="#000"/>
+                  <rect y="4.67" width="20" height="4.66" fill="#dd0000"/>
+                </svg>
+              </span>
+              <span class="language-flag" id="flag-fr" aria-hidden="true" hidden>
+                <svg viewBox="0 0 20 14" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="6.67" height="14" fill="#0055a4"/>
+                  <rect x="6.67" width="6.66" height="14" fill="#fff"/>
+                  <rect x="13.33" width="6.67" height="14" fill="#ef4135"/>
+                </svg>
+              </span>
+              <select class="control" id="language">
+                <option value="en">English</option>
+                <option value="bg" selected>Български</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+              </select>
+            </div>
           </div>
           <div class="field">
             <label for="currency" data-copy="currency">Currency</label>
@@ -600,9 +661,12 @@
           chartDescription: "Projected prospects, leads, and customers over the campaign.",
           people: "people",
           month: "Month",
+          months: "Months",
           invalidOrder: "Enter a positive average order value.",
           invalidRevenue: "Enter a non-negative revenue target.",
           invalidDates: "Campaign end must be after the start date.",
+          forecastTotals: "Forecast totals",
+          responseAssumptions: "Response rate assumptions",
           prospectsShare: "Prospects share of forecast",
           leadsShare: "Leads share of forecast",
           customersShare: "Customers share of forecast"
@@ -623,16 +687,78 @@
           chartDescription: "Прогнозни потенциални клиенти, запитвания и клиенти за кампанията.",
           people: "души",
           month: "Месец",
+          months: "Месеци",
           invalidOrder: "Въведете положителна средна стойност на поръчка.",
           invalidRevenue: "Въведете неотрицателна цел за приходите.",
           invalidDates: "Краят на кампанията трябва да е след началната дата.",
+          forecastTotals: "Обобщение на прогнозата",
+          responseAssumptions: "Предположения за процента на отговор",
           prospectsShare: "Дял на потенциалните клиенти в прогнозата",
           leadsShare: "Дял на запитванията в прогнозата",
           customersShare: "Дял на клиентите в прогнозата"
+        },
+        de: {
+          language: "Sprache",
+          currency: "Währung",
+          campaignStart: "Kampagnenbeginn",
+          campaignEnd: "Kampagnenende",
+          totalRevenue: "Gesamtumsatz",
+          averageOrder: "Durchschnittlicher Bestellwert",
+          prospects: "Interessenten",
+          leads: "Leads",
+          customers: "Kunden",
+          leadResponse: "Lead-Antwortrate",
+          prospectResponse: "Interessenten-Antwortrate",
+          chartTitle: "Kampagnenprognose",
+          chartDescription: "Prognostizierte Interessenten, Leads und Kunden im Verlauf der Kampagne.",
+          people: "Personen",
+          month: "Monat",
+          months: "Monate",
+          invalidOrder: "Gib einen positiven durchschnittlichen Bestellwert ein.",
+          invalidRevenue: "Gib ein nicht negatives Umsatzziel ein.",
+          invalidDates: "Das Kampagnenende muss nach dem Startdatum liegen.",
+          forecastTotals: "Prognosesummen",
+          responseAssumptions: "Annahmen zur Antwortrate",
+          prospectsShare: "Anteil der Interessenten an der Prognose",
+          leadsShare: "Anteil der Leads an der Prognose",
+          customersShare: "Anteil der Kunden an der Prognose"
+        },
+        fr: {
+          language: "Langue",
+          currency: "Devise",
+          campaignStart: "Début de campagne",
+          campaignEnd: "Fin de campagne",
+          totalRevenue: "Chiffre d'affaires total",
+          averageOrder: "Valeur moyenne des commandes",
+          prospects: "Prospects",
+          leads: "Leads",
+          customers: "Clients",
+          leadResponse: "Taux de réponse des leads",
+          prospectResponse: "Taux de réponse des prospects",
+          chartTitle: "Prévision de campagne",
+          chartDescription: "Prévision des prospects, leads et clients pour la campagne.",
+          people: "personnes",
+          month: "Mois",
+          months: "Mois",
+          invalidOrder: "Saisissez une valeur moyenne de commande positive.",
+          invalidRevenue: "Saisissez un objectif de chiffre d'affaires non négatif.",
+          invalidDates: "La fin de campagne doit être postérieure à la date de début.",
+          forecastTotals: "Totaux prévisionnels",
+          responseAssumptions: "Hypothèses de taux de réponse",
+          prospectsShare: "Part des prospects dans la prévision",
+          leadsShare: "Part des leads dans la prévision",
+          customersShare: "Part des clients dans la prévision"
         }
       };
 
       const currencySymbols = { USD: "$", EUR: "€", BGN: "лв", GBP: "£" };
+      const currencyLabels = {
+        en: { USD: "$ US Dollar", EUR: "€ Euro", BGN: "лв Bulgarian Lev", GBP: "£ British Pound" },
+        bg: { USD: "$ Американски долар", EUR: "€ Евро", BGN: "лв Български лев", GBP: "£ Британска лира" },
+        de: { USD: "$ US-Dollar", EUR: "€ Euro", BGN: "лв Bulgarischer Lew", GBP: "£ Britisches Pfund" },
+        fr: { USD: "$ Dollar américain", EUR: "€ Euro", BGN: "лв Lev bulgare", GBP: "£ Livre sterling" }
+      };
+      const languageCurrencies = { en: "USD", bg: "BGN", de: "EUR", fr: "EUR" };
       const form = document.getElementById("settings-form");
       const languageInput = document.getElementById("language");
       const currencyInput = document.getElementById("currency");
@@ -650,11 +776,20 @@
       function setCopy(language) {
         const strings = copy[language];
         document.documentElement.lang = language;
+        ["en", "bg", "de", "fr"].forEach((code) => {
+          document.getElementById(`flag-${code}`).hidden = language !== code;
+        });
         document.querySelectorAll("[data-copy]").forEach((element) => {
           element.textContent = strings[element.dataset.copy];
         });
+        Array.from(currencyInput.options).forEach((option) => {
+          option.textContent = currencyLabels[language][option.value];
+        });
         document.getElementById("chart-title").textContent = strings.chartTitle;
         document.getElementById("chart-description").textContent = strings.chartDescription;
+        chartWrap.setAttribute("aria-label", strings.chartTitle);
+        document.querySelector(".metric-list").setAttribute("aria-label", strings.forecastTotals);
+        document.querySelector(".response-panel").setAttribute("aria-label", strings.responseAssumptions);
         document.querySelector('[data-metric="prospects"] .progress-track').setAttribute("aria-label", strings.prospectsShare);
         document.querySelector('[data-metric="leads"] .progress-track').setAttribute("aria-label", strings.leadsShare);
         document.querySelector('[data-metric="customers"] .progress-track').setAttribute("aria-label", strings.customersShare);
@@ -665,6 +800,14 @@
         document.getElementById(`${name}-percent`).textContent = `${percent}%`;
         document.getElementById(`${name}-progress`).style.width = `${percent}%`;
         document.querySelector(`[data-metric="${name}"] .progress-track`).setAttribute("aria-valuenow", String(percent));
+      }
+
+      function updateCurrencySymbol() {
+        const symbol = currencySymbols[currencyInput.value];
+        document.getElementById("currency-symbol").textContent = symbol;
+        document.querySelectorAll(".currency-symbol").forEach((element) => {
+          element.textContent = symbol;
+        });
       }
 
       function appendSvg(tag, attributes, parent = chart) {
@@ -721,7 +864,7 @@
           "text-anchor": "middle",
           transform: `rotate(-90 10 ${top + (months * rowHeight) / 2})`
         });
-        monthAxis.textContent = language === "en" ? "Months" : "Месеци";
+        monthAxis.textContent = strings.months;
 
         for (let index = 0; index < months; index += 1) {
           const monthProgress = (index + 1) / months;
@@ -835,16 +978,12 @@
       form.addEventListener("input", updateForecast);
       form.addEventListener("change", updateForecast);
       languageInput.addEventListener("change", () => {
+        currencyInput.value = languageCurrencies[languageInput.value];
+        updateCurrencySymbol();
         setCopy(languageInput.value);
         updateForecast();
       });
-      currencyInput.addEventListener("change", () => {
-        const symbol = currencySymbols[currencyInput.value];
-        document.getElementById("currency-symbol").textContent = symbol;
-        document.querySelectorAll(".currency-symbol").forEach((element) => {
-          element.textContent = symbol;
-        });
-      });
+      currencyInput.addEventListener("change", updateCurrencySymbol);
       leadResponseInput.addEventListener("input", () => {
         document.getElementById("lead-response-value").textContent = `${Number(leadResponseInput.value).toFixed(2)}%`;
         updateForecast();
@@ -854,6 +993,8 @@
         updateForecast();
       });
 
+      currencyInput.value = languageCurrencies[languageInput.value];
+      updateCurrencySymbol();
       setCopy(languageInput.value);
       updateForecast();
     </script>
