@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1c2737">
+    <title>LeadPredictor</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --page: #1b2636;
+        --panel: #202c3d;
+        --panel-raised: #758091;
+        --border: #2c394b;
+        --muted: #aeb8c7;
+        --text: #f1f4f8;
+        --track: #4c5869;
+        --accent: #c7d0dc;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+        background:
+          radial-gradient(ellipse at 12% 100%, #253447 0, transparent 42%),
+          linear-gradient(145deg, #172131, var(--page) 55%, #1a2534);
+        font-size: 12px;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 166px minmax(0, 1fr);
+        gap: 12px;
+        max-width: 1380px;
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 8px 10px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        height: 31px;
+        margin: 1px 0 3px;
+        color: #aeb9ca;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.7px;
+        white-space: nowrap;
+      }
+
+      .brand-mark {
+        position: relative;
+        width: 19px;
+        height: 19px;
+        overflow: hidden;
+        border-radius: 4px;
+        background: #d4dbe5;
+      }
+
+      .brand-mark::before,
+      .brand-mark::after {
+        position: absolute;
+        content: "";
+        background: #66758a;
+      }
+
+      .brand-mark::before {
+        inset: 4px 4px 4px 4px;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 75%, 48% 50%, 0 25%);
+      }
+
+      .brand-mark::after {
+        right: 3px;
+        bottom: 3px;
+        width: 5px;
+        height: 5px;
+        background: #d4dbe5;
+        transform: rotate(45deg);
+      }
+
+      .brand-name span {
+        font-weight: 500;
+      }
+
+      .settings {
+        display: grid;
+        align-content: start;
+        gap: 13px;
+        min-height: 350px;
+        margin-top: 3px;
+        padding: 13px 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: linear-gradient(155deg, rgba(34, 46, 63, 0.92), rgba(28, 40, 56, 0.88));
+        box-shadow: 0 8px 22px rgba(7, 13, 22, 0.12);
+      }
+
+      .field {
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      .field label,
+      .slider-label {
+        color: #c3ccd8;
+        font-size: 9px;
+        font-weight: 650;
+      }
+
+      .control {
+        width: 100%;
+        height: 26px;
+        padding: 0 8px;
+        border: 1px solid #3a485b;
+        border-radius: 6px;
+        outline: none;
+        color: #eef2f7;
+        background: #2a3647;
+        font-size: 9px;
+      }
+
+      .control:focus-visible,
+      input[type="range"]:focus-visible {
+        outline: 2px solid #d0d7e0;
+        outline-offset: 2px;
+      }
+
+      select.control {
+        color-scheme: dark;
+        cursor: pointer;
+      }
+
+      input[type="date"].control {
+        color-scheme: dark;
+      }
+
+      .money-input {
+        position: relative;
+      }
+
+      .money-input span {
+        position: absolute;
+        top: 50%;
+        left: 9px;
+        z-index: 1;
+        color: #cbd3df;
+        font-size: 9px;
+        pointer-events: none;
+        transform: translateY(-50%);
+      }
+
+      .money-input input {
+        padding-left: 23px;
+      }
+
+      .error-message {
+        margin: -3px 0 0;
+        color: #ffb8b8;
+        font-size: 9px;
+        line-height: 1.4;
+      }
+
+      .dashboard {
+        min-width: 0;
+        padding-top: 9px;
+      }
+
+      .top-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 152px;
+        gap: 10px;
+        height: 263px;
+      }
+
+      .chart-panel,
+      .response-panel {
+        position: relative;
+        min-width: 0;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: linear-gradient(145deg, rgba(30, 42, 59, 0.92), rgba(29, 41, 57, 0.75));
+        box-shadow: 0 8px 22px rgba(7, 13, 22, 0.1);
+      }
+
+      .chart-panel {
+        display: flex;
+        align-items: center;
+        min-height: 0;
+        padding: 8px 5px 3px;
+      }
+
+      .chart {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        overflow: visible;
+      }
+
+      .chart-grid {
+        stroke: rgba(154, 168, 186, 0.12);
+        stroke-width: 1;
+        shape-rendering: crispEdges;
+      }
+
+      .chart-label {
+        fill: #e0e5ec;
+        font-family: inherit;
+        font-size: 8px;
+      }
+
+      .chart-tick {
+        fill: #c5cdd8;
+        font-family: inherit;
+        font-size: 7px;
+      }
+
+      .chart-bar {
+        cursor: help;
+      }
+
+      .chart-bar:focus-visible {
+        outline: none;
+      }
+
+      .chart-bar:focus-visible .bar-prospects {
+        stroke: #f5f7fa;
+        stroke-width: 1.5px;
+      }
+
+      .bar-prospects {
+        fill: #667181;
+      }
+
+      .bar-leads {
+        fill: #8993a2;
+      }
+
+      .bar-customers {
+        fill: #b8c1cd;
+      }
+
+      .chart-tooltip {
+        position: absolute;
+        z-index: 2;
+        max-width: 145px;
+        padding: 5px 7px;
+        border: 1px solid #8d98a8;
+        border-radius: 4px;
+        color: #f5f7fa;
+        background: #586475;
+        font-size: 8px;
+        line-height: 1.5;
+        pointer-events: none;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      }
+
+      .metric-list {
+        display: grid;
+        grid-template-rows: repeat(3, 1fr);
+        gap: 8px;
+        min-height: 0;
+      }
+
+      .metric-card {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: 0;
+        padding: 9px 9px 8px;
+        border: 1px solid rgba(207, 216, 228, 0.12);
+        border-radius: 7px;
+        color: #202a38;
+        background: linear-gradient(145deg, #788394, #6d7888);
+      }
+
+      .metric-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+      }
+
+      .metric-title {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .metric-icon {
+        display: inline-grid;
+        width: 15px;
+        height: 15px;
+        flex: 0 0 15px;
+        place-items: center;
+        border-radius: 3px;
+        color: #737f90;
+        background: #d0d6de;
+        font-size: 10px;
+      }
+
+      .metric-percent {
+        color: #f5f6f8;
+        font-size: 10px;
+        font-weight: 650;
+      }
+
+      .metric-value {
+        align-self: center;
+        color: #fff;
+        font-size: 21px;
+        font-weight: 750;
+        line-height: 1;
+      }
+
+      .progress-track {
+        height: 7px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: #465365;
+      }
+
+      .progress-value {
+        display: block;
+        height: 100%;
+        min-width: 0;
+        border-radius: inherit;
+        background: #f5f6f8;
+        transition: width 180ms ease;
+      }
+
+      .response-panel {
+        display: grid;
+        align-content: center;
+        gap: 16px;
+        min-height: 125px;
+        margin-top: 12px;
+        padding: 12px 13px 11px;
+      }
+
+      .slider-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 6px;
+      }
+
+      .slider-label {
+        font-size: 9px;
+      }
+
+      .slider-row input[type="range"] {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 9px;
+        margin: 0;
+        border-radius: 99px;
+        appearance: none;
+        background: var(--track);
+        cursor: pointer;
+      }
+
+      .slider-row input[type="range"]::-webkit-slider-thumb {
+        width: 17px;
+        height: 17px;
+        border: 2px solid #e5e9ef;
+        border-radius: 50%;
+        appearance: none;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      }
+
+      .slider-row input[type="range"]::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border: 2px solid #e5e9ef;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      }
+
+      .slider-value {
+        color: #d5dce6;
+        font-size: 9px;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 640px) {
+        .app {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 9px;
+          padding: 8px;
+        }
+
+        .brand {
+          margin-bottom: 7px;
+        }
+
+        .settings {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 11px;
+          min-height: 0;
+          margin-top: 0;
+          padding: 12px;
+        }
+
+        .dashboard {
+          padding-top: 0;
+        }
+
+        .top-row {
+          grid-template-columns: minmax(0, 1fr);
+          height: auto;
+        }
+
+        .chart-panel {
+          height: 245px;
+        }
+
+        .metric-list {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-template-rows: 76px;
+        }
+
+        .metric-card {
+          padding: 8px;
+        }
+
+        .metric-title {
+          font-size: 10px;
+        }
+
+        .metric-icon {
+          display: none;
+        }
+
+        .response-panel {
+          margin-top: 9px;
+        }
+      }
+
+      @media (max-width: 390px) {
+        .settings {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .metric-list {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: repeat(3, 72px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside>
+        <div class="brand" aria-label="LeadPredictor">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Lead<span>Predictor</span></span>
+        </div>
+
+        <form class="settings" id="settings-form">
+          <div class="field">
+            <label for="language" data-copy="language">Language</label>
+            <select class="control" id="language">
+              <option value="en">🇺🇸 English</option>
+              <option value="bg">🇧🇬 Български</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="currency" data-copy="currency">Currency</label>
+            <select class="control" id="currency">
+              <option value="USD">$ US Dollar</option>
+              <option value="EUR">€ Euro</option>
+              <option value="BGN">лв Bulgarian Lev</option>
+              <option value="GBP">£ British Pound</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="campaign-start" data-copy="campaignStart">Campaign Start</label>
+            <input class="control" id="campaign-start" type="date" value="2026-05-08" required>
+          </div>
+          <div class="field">
+            <label for="campaign-end" data-copy="campaignEnd">Campaign End</label>
+            <input class="control" id="campaign-end" type="date" value="2026-11-04" required>
+          </div>
+          <div class="field">
+            <label for="revenue" data-copy="totalRevenue">Total Revenue</label>
+            <div class="money-input">
+              <span id="currency-symbol" aria-hidden="true">$</span>
+              <input class="control" id="revenue" type="number" min="0" step="any" value="10000" inputmode="decimal">
+            </div>
+          </div>
+          <div class="field">
+            <label for="order-value" data-copy="averageOrder">Avg. Order Value</label>
+            <div class="money-input">
+              <span class="currency-symbol" aria-hidden="true">$</span>
+              <input class="control" id="order-value" type="number" min="0.01" step="any" value="1000" inputmode="decimal" required>
+            </div>
+          </div>
+          <p class="error-message" id="calculation-error" role="alert" hidden></p>
+        </form>
+      </aside>
+
+      <main class="dashboard">
+        <div class="top-row">
+          <section class="chart-panel" id="chart-wrap" aria-label="Campaign forecast">
+            <svg class="chart" id="forecast-chart" viewBox="0 0 380 250" role="img" aria-labelledby="chart-title chart-description">
+              <title id="chart-title">Campaign forecast</title>
+              <desc id="chart-description">Projected prospects, leads, and customers over the campaign.</desc>
+            </svg>
+            <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+          </section>
+
+          <section class="metric-list" aria-label="Forecast totals">
+            <article class="metric-card" data-metric="prospects">
+              <div class="metric-heading">
+                <div class="metric-title"><span class="metric-icon" aria-hidden="true">▰</span><span data-copy="prospects">Prospects</span></div>
+                <span class="metric-percent" id="prospects-percent">100%</span>
+              </div>
+              <strong class="metric-value" id="prospects-value">125</strong>
+              <div class="progress-track" role="progressbar" aria-label="Prospects share of forecast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <span class="progress-value" id="prospects-progress" style="width: 100%"></span>
+              </div>
+            </article>
+            <article class="metric-card" data-metric="leads">
+              <div class="metric-heading">
+                <div class="metric-title"><span class="metric-icon" aria-hidden="true">♟</span><span data-copy="leads">Leads</span></div>
+                <span class="metric-percent" id="leads-percent">20%</span>
+              </div>
+              <strong class="metric-value" id="leads-value">25</strong>
+              <div class="progress-track" role="progressbar" aria-label="Leads share of forecast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20">
+                <span class="progress-value" id="leads-progress" style="width: 20%"></span>
+              </div>
+            </article>
+            <article class="metric-card" data-metric="customers">
+              <div class="metric-heading">
+                <div class="metric-title"><span class="metric-icon" aria-hidden="true">♜</span><span data-copy="customers">Customers</span></div>
+                <span class="metric-percent" id="customers-percent">8%</span>
+              </div>
+              <strong class="metric-value" id="customers-value">10</strong>
+              <div class="progress-track" role="progressbar" aria-label="Customers share of forecast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8">
+                <span class="progress-value" id="customers-progress" style="width: 8%"></span>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <section class="response-panel" aria-label="Response rate assumptions">
+          <div class="slider-row">
+            <label class="slider-label" for="lead-response" data-copy="leadResponse">Lead Response Rate</label>
+            <output class="slider-value" id="lead-response-value" for="lead-response">40.00%</output>
+            <input id="lead-response" type="range" min="1" max="100" step="1" value="40">
+          </div>
+          <div class="slider-row">
+            <label class="slider-label" for="prospect-response" data-copy="prospectResponse">Prospect Response Rate</label>
+            <output class="slider-value" id="prospect-response-value" for="prospect-response">20.00%</output>
+            <input id="prospect-response" type="range" min="1" max="100" step="1" value="20">
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const copy = {
+        en: {
+          language: "Language",
+          currency: "Currency",
+          campaignStart: "Campaign Start",
+          campaignEnd: "Campaign End",
+          totalRevenue: "Total Revenue",
+          averageOrder: "Avg. Order Value",
+          prospects: "Prospects",
+          leads: "Leads",
+          customers: "Customers",
+          leadResponse: "Lead Response Rate",
+          prospectResponse: "Prospect Response Rate",
+          chartTitle: "Campaign forecast",
+          chartDescription: "Projected prospects, leads, and customers over the campaign.",
+          people: "people",
+          month: "Month",
+          invalidOrder: "Enter a positive average order value.",
+          invalidRevenue: "Enter a non-negative revenue target.",
+          invalidDates: "Campaign end must be after the start date.",
+          prospectsShare: "Prospects share of forecast",
+          leadsShare: "Leads share of forecast",
+          customersShare: "Customers share of forecast"
+        },
+        bg: {
+          language: "Език",
+          currency: "Валута",
+          campaignStart: "Начало на кампанията",
+          campaignEnd: "Край на кампанията",
+          totalRevenue: "Общи приходи",
+          averageOrder: "Средна стойност на поръчка",
+          prospects: "Потенциални клиенти",
+          leads: "Запитвания",
+          customers: "Клиенти",
+          leadResponse: "Процент на отговор на запитвания",
+          prospectResponse: "Процент на отговор на потенциални клиенти",
+          chartTitle: "Прогноза за кампанията",
+          chartDescription: "Прогнозни потенциални клиенти, запитвания и клиенти за кампанията.",
+          people: "души",
+          month: "Месец",
+          invalidOrder: "Въведете положителна средна стойност на поръчка.",
+          invalidRevenue: "Въведете неотрицателна цел за приходите.",
+          invalidDates: "Краят на кампанията трябва да е след началната дата.",
+          prospectsShare: "Дял на потенциалните клиенти в прогнозата",
+          leadsShare: "Дял на запитванията в прогнозата",
+          customersShare: "Дял на клиентите в прогнозата"
+        }
+      };
+
+      const currencySymbols = { USD: "$", EUR: "€", BGN: "лв", GBP: "£" };
+      const form = document.getElementById("settings-form");
+      const languageInput = document.getElementById("language");
+      const currencyInput = document.getElementById("currency");
+      const startInput = document.getElementById("campaign-start");
+      const endInput = document.getElementById("campaign-end");
+      const revenueInput = document.getElementById("revenue");
+      const orderInput = document.getElementById("order-value");
+      const leadResponseInput = document.getElementById("lead-response");
+      const prospectResponseInput = document.getElementById("prospect-response");
+      const chart = document.getElementById("forecast-chart");
+      const chartWrap = document.getElementById("chart-wrap");
+      const tooltip = document.getElementById("chart-tooltip");
+      const errorMessage = document.getElementById("calculation-error");
+
+      function setCopy(language) {
+        const strings = copy[language];
+        document.documentElement.lang = language;
+        document.querySelectorAll("[data-copy]").forEach((element) => {
+          element.textContent = strings[element.dataset.copy];
+        });
+        document.getElementById("chart-title").textContent = strings.chartTitle;
+        document.getElementById("chart-description").textContent = strings.chartDescription;
+        document.querySelector('[data-metric="prospects"] .progress-track').setAttribute("aria-label", strings.prospectsShare);
+        document.querySelector('[data-metric="leads"] .progress-track').setAttribute("aria-label", strings.leadsShare);
+        document.querySelector('[data-metric="customers"] .progress-track').setAttribute("aria-label", strings.customersShare);
+      }
+
+      function setMetric(name, value, percent, language) {
+        document.getElementById(`${name}-value`).textContent = value.toLocaleString(language);
+        document.getElementById(`${name}-percent`).textContent = `${percent}%`;
+        document.getElementById(`${name}-progress`).style.width = `${percent}%`;
+        document.querySelector(`[data-metric="${name}"] .progress-track`).setAttribute("aria-valuenow", String(percent));
+      }
+
+      function appendSvg(tag, attributes, parent = chart) {
+        const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
+        parent.appendChild(element);
+        return element;
+      }
+
+      function renderChart(prospects, leads, customers, months, language) {
+        chart.querySelectorAll(".generated").forEach((element) => element.remove());
+
+        const strings = copy[language];
+        const left = 43;
+        const right = 9;
+        const top = 17;
+        const rowHeight = 29;
+        const barHeight = 24;
+        const bottom = top + months * rowHeight;
+        const graphWidth = 380 - left - right;
+        const maximum = Math.max(120, prospects * 1.04);
+        const tickStep = maximum > 180 ? 40 : 20;
+
+        for (let tick = 0; tick <= maximum; tick += tickStep) {
+          const x = left + (tick / maximum) * graphWidth;
+          appendSvg("line", {
+            class: "chart-grid generated",
+            x1: x,
+            y1: top - 4,
+            x2: x,
+            y2: bottom
+          });
+          const label = appendSvg("text", {
+            class: "chart-tick generated",
+            x,
+            y: bottom + 13,
+            "text-anchor": "middle"
+          });
+          label.textContent = String(tick);
+        }
+
+        const axisLabel = appendSvg("text", {
+          class: "chart-tick generated",
+          x: left + graphWidth / 2,
+          y: 245,
+          "text-anchor": "middle"
+        });
+        axisLabel.textContent = strings.people;
+
+        const monthAxis = appendSvg("text", {
+          class: "chart-tick generated",
+          x: 10,
+          y: top + (months * rowHeight) / 2,
+          "text-anchor": "middle",
+          transform: `rotate(-90 10 ${top + (months * rowHeight) / 2})`
+        });
+        monthAxis.textContent = language === "en" ? "Months" : "Месеци";
+
+        for (let index = 0; index < months; index += 1) {
+          const monthProgress = (index + 1) / months;
+          const monthProspects = Math.round(prospects * monthProgress);
+          const monthLeads = Math.round(leads * monthProgress);
+          const monthCustomers = Math.round(customers * monthProgress);
+          const y = top + index * rowHeight;
+          const group = appendSvg("g", {
+            class: "chart-bar generated",
+            tabindex: "0",
+            role: "img",
+            "aria-label": `${strings.month} ${index + 1}: ${monthProspects} ${strings.prospects.toLowerCase()}, ${monthLeads} ${strings.leads.toLowerCase()}, ${monthCustomers} ${strings.customers.toLowerCase()}`
+          });
+          const monthLabel = appendSvg("text", {
+            class: "chart-label",
+            x: 31,
+            y: y + 14,
+            "text-anchor": "middle"
+          }, group);
+          monthLabel.textContent = String(index + 1);
+          const totalWidth = (monthProspects / maximum) * graphWidth;
+          const leadWidth = (monthLeads / maximum) * graphWidth;
+          const customerWidth = (monthCustomers / maximum) * graphWidth;
+
+          appendSvg("rect", {
+            class: "bar-prospects",
+            x: left,
+            y,
+            width: totalWidth,
+            height: barHeight
+          }, group);
+          appendSvg("rect", {
+            class: "bar-leads",
+            x: left,
+            y,
+            width: leadWidth,
+            height: barHeight
+          }, group);
+          appendSvg("rect", {
+            class: "bar-customers",
+            x: left,
+            y,
+            width: customerWidth,
+            height: barHeight
+          }, group);
+
+          const showTooltip = (event) => {
+            tooltip.textContent = `${strings.month} ${index + 1} · ${monthProspects} ${strings.prospects.toLowerCase()} · ${monthLeads} ${strings.leads.toLowerCase()} · ${monthCustomers} ${strings.customers.toLowerCase()}`;
+            tooltip.hidden = false;
+            const bounds = chartWrap.getBoundingClientRect();
+            const target = event.currentTarget.getBoundingClientRect();
+            const x = event.clientX ? event.clientX - bounds.left + 8 : target.left - bounds.left;
+            const yPosition = event.clientY ? event.clientY - bounds.top + 8 : target.top - bounds.top;
+            tooltip.style.left = `${Math.min(Math.max(4, x), bounds.width - 150)}px`;
+            tooltip.style.top = `${Math.min(Math.max(4, yPosition), bounds.height - 38)}px`;
+          };
+          group.addEventListener("pointerenter", showTooltip);
+          group.addEventListener("pointermove", showTooltip);
+          group.addEventListener("pointerleave", () => { tooltip.hidden = true; });
+          group.addEventListener("focus", showTooltip);
+          group.addEventListener("blur", () => { tooltip.hidden = true; });
+        }
+      }
+
+      function updateForecast() {
+        const language = languageInput.value;
+        const revenue = Number(revenueInput.value);
+        const averageOrder = Number(orderInput.value);
+        const leadRate = Number(leadResponseInput.value) / 100;
+        const prospectRate = Number(prospectResponseInput.value) / 100;
+        const startDate = new Date(`${startInput.value}T00:00:00`);
+        const endDate = new Date(`${endInput.value}T00:00:00`);
+        const dayCount = (endDate.getTime() - startDate.getTime()) / 86400000;
+        const strings = copy[language];
+        let error = "";
+
+        if (!Number.isFinite(revenue) || revenue < 0) {
+          error = strings.invalidRevenue;
+        } else if (!Number.isFinite(averageOrder) || averageOrder <= 0) {
+          error = strings.invalidOrder;
+        } else if (!Number.isFinite(dayCount) || dayCount <= 0) {
+          error = strings.invalidDates;
+        }
+
+        errorMessage.textContent = error;
+        errorMessage.hidden = !error;
+
+        if (error) {
+          ["prospects", "leads", "customers"].forEach((metric) => {
+            document.getElementById(`${metric}-value`).textContent = "—";
+            document.getElementById(`${metric}-percent`).textContent = "—";
+            document.getElementById(`${metric}-progress`).style.width = "0%";
+          });
+          chart.querySelectorAll(".generated").forEach((element) => element.remove());
+          return;
+        }
+
+        const customers = Math.ceil(revenue / averageOrder);
+        const leads = Math.ceil(customers / leadRate);
+        const prospects = Math.ceil(leads / prospectRate);
+        const leadPercent = prospects ? Math.round((leads / prospects) * 100) : 0;
+        const customerPercent = prospects ? Math.round((customers / prospects) * 100) : 0;
+        const months = Math.max(1, Math.min(12, Math.ceil(dayCount / 30.4375)));
+
+        setMetric("prospects", prospects, prospects ? 100 : 0, language);
+        setMetric("leads", leads, leadPercent, language);
+        setMetric("customers", customers, customerPercent, language);
+        renderChart(prospects, leads, customers, months, language);
+      }
+
+      form.addEventListener("input", updateForecast);
+      form.addEventListener("change", updateForecast);
+      languageInput.addEventListener("change", () => {
+        setCopy(languageInput.value);
+        updateForecast();
+      });
+      currencyInput.addEventListener("change", () => {
+        const symbol = currencySymbols[currencyInput.value];
+        document.getElementById("currency-symbol").textContent = symbol;
+        document.querySelectorAll(".currency-symbol").forEach((element) => {
+          element.textContent = symbol;
+        });
+      });
+      leadResponseInput.addEventListener("input", () => {
+        document.getElementById("lead-response-value").textContent = `${Number(leadResponseInput.value).toFixed(2)}%`;
+        updateForecast();
+      });
+      prospectResponseInput.addEventListener("input", () => {
+        document.getElementById("prospect-response-value").textContent = `${Number(prospectResponseInput.value).toFixed(2)}%`;
+        updateForecast();
+      });
+
+      setCopy(languageInput.value);
+      updateForecast();
+    </script>
+  </body>
+</html>
