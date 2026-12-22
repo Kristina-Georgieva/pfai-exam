@@ -148,6 +148,34 @@
         cursor: pointer;
       }
 
+      .language-control {
+        position: relative;
+      }
+
+      .language-control .control {
+        padding-left: 31px;
+      }
+
+      .language-flag {
+        position: absolute;
+        top: 50%;
+        left: 9px;
+        z-index: 1;
+        width: 16px;
+        height: 11px;
+        overflow: hidden;
+        border-radius: 1px;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+        pointer-events: none;
+        transform: translateY(-50%);
+      }
+
+      .language-flag svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
       input[type="date"].control {
         color-scheme: dark;
       }
@@ -483,10 +511,27 @@
         <form class="settings" id="settings-form">
           <div class="field">
             <label for="language" data-copy="language">Language</label>
-            <select class="control" id="language">
-              <option value="en">🇺🇸 English</option>
-              <option value="bg">🇧🇬 Български</option>
-            </select>
+            <div class="language-control">
+              <span class="language-flag" id="flag-en" aria-hidden="true">
+                <svg viewBox="0 0 20 14" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="20" height="14" fill="#fff"/>
+                  <path fill="#b22234" d="M0 0h20v1.08H0zm0 2.15h20v1.08H0zm0 2.16h20v1.08H0zm0 2.15h20v1.08H0zm0 2.15h20v1.08H0zm0 2.16h20v1.08H0zm0 2.15h20V14H0z"/>
+                  <rect width="8.5" height="7.55" fill="#3c3b6e"/>
+                  <path fill="#fff" d="M1 1h.7v.7H1zm2 0h.7v.7H3zm2 0h.7v.7H5zm2 0h.7v.7H7zM2 2.4h.7v.7H2zm2 0h.7v.7H4zm2 0h.7v.7H6zm-3 1.4h.7v.7H3zm2 0h.7v.7H5zm2 0h.7v.7H7zM1 5.2h.7v.7H1zm2 0h.7v.7H3zm2 0h.7v.7H5zm2 0h.7v.7H7z"/>
+                </svg>
+              </span>
+              <span class="language-flag" id="flag-bg" aria-hidden="true" hidden>
+                <svg viewBox="0 0 20 14" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="20" height="14" fill="#fff"/>
+                  <rect y="4.67" width="20" height="4.66" fill="#00966e"/>
+                  <rect y="9.33" width="20" height="4.67" fill="#d62612"/>
+                </svg>
+              </span>
+              <select class="control" id="language">
+                <option value="en">English</option>
+                <option value="bg">Български</option>
+              </select>
+            </div>
           </div>
           <div class="field">
             <label for="currency" data-copy="currency">Currency</label>
@@ -655,6 +700,8 @@
       function setCopy(language) {
         const strings = copy[language];
         document.documentElement.lang = language;
+        document.getElementById("flag-en").hidden = language !== "en";
+        document.getElementById("flag-bg").hidden = language !== "bg";
         document.querySelectorAll("[data-copy]").forEach((element) => {
           element.textContent = strings[element.dataset.copy];
         });
